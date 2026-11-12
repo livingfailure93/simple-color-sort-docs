@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simple Color Sort - Documentation</title>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<div class="page-wrap">
+
+  <div class="format-selector" id="top">
+    <span class="format-label">View:</span>
+    <a href="index.html" class="format-link active">Multi-Page</a>
+    <a href="single-page.html" class="format-link">Single Page</a>
+  </div>
+
+  <nav class="navbar"><ul>
+    <li><a href="index.html" class="active">Home</a></li>
+    <li><a href="quick-start.html">Quick Start</a></li>
+    <li><a href="generating.html">Generating</a></li>
+    <li><a href="api-reference.html">API Reference</a></li>
+    <li><a href="demos.html">Demos</a></li>
+    <li><a href="troubleshooting.html">Troubleshooting</a></li>
+    <li><a href="about.html">About</a></li>
+  </ul></nav>
+
+  <div class="hero">
+    <h1>Simple Color Sort</h1>
+    <p class="tagline">Ball sort and water sort puzzles for Unity that are generated, solved exactly and rated.</p>
+    <p class="sub-tagline">Simple Color Sort deals a sort puzzle from your settings, then proves it can be sorted and works
+      out its <strong>par</strong>, the fewest moves it takes. It plays as ball sort (one piece a move) or water sort
+      (the whole run of one colour a move), on 2 to 15 colours, and it can add tubes of different heights, locked tubes
+      and hidden pieces. Every puzzle is rated 1 to 5 stars and can be saved as a ScriptableObject, exported as a PNG or
+      SVG picture, or played in the included 3D demo.</p>
+    <div class="pill">Version 1.0, by Living Failure</div>
+  </div>
+
+  <div class="page-layout">
+    <aside class="toc">
+      <h3>On this page</h3>
+      <ul>
+        <li><a href="#what">What it is</a></li>
+        <li><a href="#rules">Ball sort and water sort</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#verified">Why "verified"</a></li>
+        <li><a href="#start">Getting started</a></li>
+      </ul>
+    </aside>
+    <main class="content">
+
+      <div class="section">
+        <h2 id="what">What it is</h2>
+        <p>Simple Color Sort is a sort puzzle generator with a solver built in. A puzzle is a row of stacks (tubes, in
+          the demo) holding pieces of several kinds (colours), and the player moves pieces from stack to stack until
+          every stack holds one kind. You choose how many kinds, how tall the stacks are and what else goes in, and it
+          deals a puzzle for you. Then it searches every position the puzzle can reach, so you know for certain that it
+          can be sorted, how many moves the best solution takes, and how easy it is to walk into a dead end.</p>
+        <p>The core doesn't care what the pieces look like. Stacks, pieces and kinds are plain numbers, so the same
+          puzzle can be balls in tubes, liquid in glasses, goods on shelves or anything else. Every kind also has one of
+          15 shapes as well as its colour, in the editor pictures and in the demo, so colour-blind players can tell them
+          apart.</p>
+        <p>Everything is deterministic. The same settings and the same seed always give the same puzzle, and every
+          puzzle keeps the settings and seed it was made from. When the generator can't give you exactly what you asked
+          for, it says so in the puzzle's notes instead of quietly handing you something else.</p>
+      </div>
+
+      <div class="section">
+        <h2 id="rules">Ball sort and water sort</h2>
+        <div class="feature-grid">
+          <div class="feature-card"><h4>Ball sort (the One rule)</h4><p>A move takes the top piece of one stack and
+            puts it on another stack that has room and is empty or has the same kind on top.</p></div>
+          <div class="feature-card"><h4>Water sort (the Run rule)</h4><p>A move pours the whole run of one kind on top
+            of a stack, as much of it as fits, onto a stack that is empty or has the same kind on top.</p></div>
+        </div>
+        <div class="callout info"><p>Both rules use the same puzzles, settings and tools, and a puzzle is sorted when
+          every stack is empty or holds one kind and no kind is split over two stacks.</p></div>
+      </div>
+
+      <div class="section">
+        <h2 id="features">Features</h2>
+        <div class="feature-grid">
+          <div class="feature-card"><h4>Proven par</h4><p>The solver searches every position the puzzle can reach, so
+            the par is the true minimum and not an estimate.</p></div>
+          <div class="feature-card"><h4>Dead ends measured</h4><p>Every puzzle reports whether a player can get stuck,
+            and what share of its positions are dead ends you can't finish from. <span class="k">NoSoftLocks</span>
+            only accepts puzzles where that never happens.</p></div>
+          <div class="feature-card"><h4>Difficulty and Traps</h4><p>A 1 to 5 star difficulty from the par and the dead
+            ends, and a separate 1 to 5 Traps rating for how easy it is to go wrong. Ask for either and the generator
+            keeps dealing until it gets it.</p></div>
+          <div class="feature-card"><h4>Board size</h4><p>2 to 15 kinds, stacks 2 to 12 pieces tall and up to 24
+            stacks, with as many empty stacks as you want to work with.</p></div>
+          <div class="feature-card"><h4>Tubes of different heights</h4><p>Kinds of different sizes, each dealt into a
+            tube its own height, and spare tubes shorter or taller than the rest.</p></div>
+          <div class="feature-card"><h4>Locked tubes</h4><p>Up to 2 tubes that take no move on or off until their key
+            colour is sorted. Every lock is placed so it can open.</p></div>
+          <div class="feature-card"><h4>Hidden pieces</h4><p>Only the top of each tube shows at the start, and a piece
+            shows once it reaches the top.</p></div>
+          <div class="feature-card"><h4>Printable export</h4><p>Save any puzzle as a PNG or SVG: the colour view, a
+            black on white printable sheet that draws every kind by its shape alone, or an answer key with the best
+            solution written out.</p></div>
+          <div class="feature-card"><h4>ScriptableObjects</h4><p>Save single puzzles or ordered packs, with inspectors
+            that preview, re-check and regenerate them.</p></div>
+          <div class="feature-card"><h4>Play rules included</h4><p><span class="k">SortRules</span> tells your game what
+            a move does, using the same rules the solver counted with, so the game and the par always agree. It also
+            gives hints from any position.</p></div>
+          <div class="feature-card"><h4>Editor tooling</h4><p>One Color Sort Generator window with 13 presets, an Auto
+            button that fixes settings that fight each other, and generation on a background thread with a progress
+            bar and Cancel.</p></div>
+          <div class="feature-card"><h4>A 3D demo</h4><p>Four game modes with endless puzzles and 42 ready-made levels,
+            with sounds and effects, all built in code. It works in URP, HDRP and the Built-in pipeline.</p></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 id="how">How it works</h2>
+        <div class="step"><div class="step-number">1</div><div class="step-content">
+          <h4>Configure</h4><p>Pick the rule, the number of kinds, the stack height and the extras, in the Color Sort
+          Generator window or with a <span class="k">SortSettings</span> object in code.</p></div></div>
+        <div class="step"><div class="step-number">2</div><div class="step-content">
+          <h4>Deal</h4><p>All the pieces are shuffled and dealt over one full stack per kind (a deal with a stack that
+          is already sorted is dealt again), the locks are set, and the empty stacks are added after them.</p></div></div>
+        <div class="step"><div class="step-number">3</div><div class="step-content">
+          <h4>Solve and rate</h4><p>The solver explores every reachable position. It records the par, one best solution,
+          how many best solutions exist, how many positions are dead ends, and the two ratings. A deal that misses what
+          you asked for is dealt again.</p></div></div>
+        <div class="step"><div class="step-number">4</div><div class="step-content">
+          <h4>Use it</h4><p>Save it as an asset, export a picture of it, play it in the demo, or read the
+          <span class="k">SortData</span> in your own scripts.</p></div></div>
+      </div>
+
+      <div class="section">
+        <h2 id="verified">Why "verified"</h2>
+        <p>A random deal with too little room often can't be sorted at all (with one empty stack, most deals of 5 or more
+          colours can't), and an unchecked one can hide a dead end on the very first move. Simple Color Sort proves the
+          things you design around:</p>
+        <ul>
+          <li><strong>The par is real.</strong> It is the shortest solution that exists, so a 30-move puzzle really
+            takes 30 moves.</li>
+          <li><strong>Getting stuck is measured.</strong> Most sort puzzles of 6 or more colours have positions you
+            can't finish from. Every puzzle reports how many, and you can ask for puzzles where it never happens.</li>
+          <li><strong>Locks are part of the proof.</strong> A locked tube is solved together with the rest, and its key
+            colour never starts on a locked tube, so every lock can open.</li>
+          <li><strong>Misses are reported.</strong> When a target star count, a Traps level, a par window or a proof
+            can't be met, the puzzle's notes say what happened and what you got instead.</li>
+        </ul>
+        <div class="callout warning"><p><strong>One honest limit:</strong> the solver has a state budget (1,000,000
+          positions by default). A very big board, especially with three spare stacks or kinds of different sizes, can
+          run past it. Then the puzzle is marked as not fully proven rather than guessed: if a solution turned up, its par
+          is still exact, but the dead ends and the ratings aren't, and verified generation deals again. Raise
+          <span class="k">StateBudget</span>, or press <strong>Auto</strong>, which knows the sizes that fit.</p></div>
+      </div>
+
+      <div class="section">
+        <h2 id="start">Getting started</h2>
+        <p>Open <strong>Window &gt; Living Failure &gt; Simple Color Sort &gt; Color Sort Generator</strong>, pick a
+          preset, press <strong>Generate</strong> and look at the analysis on the right. Then open the demo scene and
+          play. The <a href="quick-start.html">Quick Start</a> walks through the whole loop in about five minutes.</p>
+      </div>
+
+    </main>
+  </div>
+
+  <div class="footer">
+    <p>Simple Color Sort by Living Failure. <a href="about.html">About and support</a></p>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simple Color Sort - Troubleshooting</title>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<div class="page-wrap">
+
+  <div class="format-selector" id="top">
+    <span class="format-label">View:</span>
+    <a href="index.html" class="format-link">Multi-Page</a>
+    <a href="single-page.html" class="format-link">Single Page</a>
+  </div>
+
+  <nav class="navbar"><ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="quick-start.html">Quick Start</a></li>
+    <li><a href="generating.html">Generating</a></li>
+    <li><a href="api-reference.html">API Reference</a></li>
+    <li><a href="demos.html">Demos</a></li>
+    <li><a href="troubleshooting.html" class="active">Troubleshooting</a></li>
+    <li><a href="about.html">About</a></li>
+  </ul></nav>
+
+  <div class="hero">
+    <h1>Troubleshooting</h1>
+    <p class="tagline">What the notes mean, why a request can miss, and how long things take.</p>
+  </div>
+
+  <div class="page-layout">
+    <aside class="toc">
+      <h3>On this page</h3>
+      <ul>
+        <li><a href="#notes">Reading the notes</a></li>
+        <li><a href="#stars">"Target: ... not found"</a></li>
+        <li><a href="#verified">"Verified: no puzzle ... was proven"</a></li>
+        <li><a href="#budget">"Solver: the search stopped"</a></li>
+        <li><a href="#deal">"Deal: ..." and missing locks</a></li>
+        <li><a href="#stuck">"Can get stuck"</a></li>
+        <li><a href="#locked">Locked won't go past 4 stars</a></li>
+        <li><a href="#slow">Generation or hints feel slow</a></li>
+        <li><a href="#input">The demo ignores taps or keys</a></li>
+        <li><a href="#pink">Pink or dark in a pipeline</a></li>
+        <li><a href="#progress">Resetting the demo's progress</a></li>
+        <li><a href="#seeds">Seeds and versions</a></li>
+        <li><a href="#console">Console messages</a></li>
+        <li><a href="#ask">Still stuck</a></li>
+      </ul>
+    </aside>
+    <main class="content">
+
+      <div class="section">
+        <h2 id="notes">Reading the notes</h2>
+        <p>Whenever the generator can't give you exactly what you asked for, it writes a note on the puzzle instead of
+          quietly giving you less. The analysis pane shows every note, and so does <span class="k">SortData.Notes</span>
+          from code. Each one starts with what it is about ("Target:", "Verified:", "Solver:", "Deal:" or "Hidden:"), and
+          the sections below explain them. <span class="k">SortAudit.MeetsRequest(puzzle)</span> tells you whether a puzzle
+          got everything its settings asked for, the window's <strong>Only on target</strong> hides the ones that didn't,
+          and a pack's <strong>Re-roll &gt; Fallbacks</strong> replaces them.</p>
+      </div>
+
+      <div class="section">
+        <h2 id="stars">"Target: 5 stars not found in 40 tries; closest was 4 stars, Traps 3."</h2>
+        <p>The stars come mostly from the par, and the par is set by the board's size, so one size only reaches one or two
+          star levels. When your target is outside what the size reached, the note says so, for example "This board size
+          gave 3-4 stars: stars follow the size, so add kinds, stack height or shorter spare stacks for more." To hit a
+          star target:</p>
+        <ul>
+          <li>use more kinds, taller stacks or shorter spare stacks for more stars, and the opposite for fewer (the
+            <a href="demos.html#modes">Demos</a> page lists the kinds that gave each star level when measured);</li>
+          <li>raise <strong>Max attempts</strong> under Advanced, or press <strong>Auto</strong>, which raises it to 100 for
+            any target.</li>
+        </ul>
+        <p>A Traps target works the other way round: Traps varies a lot between deals of one size, so more attempts usually
+          find it. The note suggests more kinds, shorter spares or one spare fewer for more dead ends, and the opposite for
+          fewer.</p>
+      </div>
+
+      <div class="section">
+        <h2 id="verified">"Verified: no puzzle in 40 tries was proven solvable with a par of 4 or more moves ..."</h2>
+        <p>None of the deals was sound: proven, solvable, inside the par window, and with no way to get stuck when you
+          asked for that. The note ends with what to try:</p>
+        <ul>
+          <li>when the searches finished, more empty stacks, fewer kinds, taller spare stacks, fewer locks or a wider par
+            window, because the deals really couldn't be sorted the way you asked;</li>
+          <li>when the searches ran out of budget, a bigger State budget, fewer empty stacks, a smaller Kind spread or
+            shorter spares, because more room makes much bigger searches;</li>
+          <li>with Hidden pieces on a board of more than about 6 kinds, <strong>Allow stuck</strong>: hidden puzzles with no
+            way to get stuck don't exist on bigger boards.</li>
+        </ul>
+        <div class="callout tip"><p><strong>Auto</strong> fixes every setting known to cause this, and the window shows what
+          it would change before you press it.</p></div>
+      </div>
+
+      <div class="section">
+        <h2 id="budget">"Solver: the search stopped at 1,000,000 states ..."</h2>
+        <p>The solver searches every position a puzzle can reach, and a big board can have more than the state budget allows
+          (1,000,000 by default). If it found a solution before stopping, the par is still exact, but the count of best
+          solutions is only a lower bound and the dead ends weren't counted, so the puzzle gets no ratings. If it found
+          none, the puzzle isn't proven solvable. Verified generation deals again in both cases.</p>
+        <p>What makes searches big, measured: three or more spare stacks on more than 40 pieces, kinds of different sizes
+          on more than 8 kinds, and spares taller than the stacks. Auto turns those down. Otherwise raise
+          <strong>State budget</strong> under Advanced (up to 5,000,000).</p>
+        <p>"Solver: more than 1,000,000,000 best solutions; the count stops there." only means the count is capped. Most of
+          those solutions differ only in the order of moves that don't touch each other, so it is no cause for
+          concern.</p>
+      </div>
+
+      <div class="section">
+        <h2 id="deal">"Deal: ..." and missing locks</h2>
+        <ul>
+          <li><strong>"Deal: every deal in 1000 tries had a stack that was already sorted"</strong> happens on tiny boards,
+            where a random deal easily leaves a stack full of one kind. Use more kinds or taller stacks.</li>
+          <li><strong>"Deal: no deal in 1000 tries left 2 kinds off the locked stacks to be their keys; this one has no
+            locks."</strong> Every lock needs a key kind with no piece on any locked stack, and with few kinds random deals
+            almost never leave one. One lock needs 3 kinds and two need 5, and more kinds make it easy.</li>
+        </ul>
+      </div>
+
+      <div class="section">
+        <h2 id="stuck">"Can get stuck"</h2>
+        <p>The analysis pane warns when a player can reach a position that can never be sorted, with the share of positions
+          that are such dead ends. On most boards of 6 or more kinds some position is a dead end (measured), and getting
+          stuck is part of the genre, so it is reported rather than forbidden by default. You can:</p>
+        <ul>
+          <li>turn on <strong>No soft locks</strong>, which only accepts puzzles where it can't happen. Such puzzles only
+            exist on small boards: about 5 kinds with 2 spares, or 6 with 3;</li>
+          <li>or keep the puzzle and give players Undo and Restart, as the demo does. Its hint also says when there is no
+            way to finish from where the player is.</li>
+        </ul>
+        <p><strong>Hidden pieces</strong> turn No soft locks on by themselves, because a player who can't see the pieces
+          can't avoid a dead end on purpose. Past about 6 kinds that can't be met, so set <strong>Allow stuck</strong>: then
+          a careful player walks into a dead end about one game in eight by bad luck (measured on 6 kinds with stacks of 4
+          and 2 spares).</p>
+      </div>
+
+      <div class="section">
+        <h2 id="locked">Locked won't go past 4 stars</h2>
+        <p>Locks give a puzzle an order to work in, but they don't make it harder: measured, a lock moves the par by 0 or 1
+          and leaves the dead ends about the same. None of the locked deals that were measured reached 5 stars, even with
+          short spares, so the demo's Locked mode stops at 4. For a harder locked puzzle, use more kinds or shorter spares;
+          the lock itself won't add stars.</p>
+      </div>
+
+      <div class="section">
+        <h2 id="slow">Generation or hints feel slow</h2>
+        <p>Measured on a desktop PC outside Unity, verified generation with the default settings except as listed, six
+          deals each (your machine and Unity's runtime will differ, and a phone is slower):</p>
+        <table>
+          <tr><th>Puzzle</th><th>Generate (median, slowest)</th><th>A hint from the start</th></tr>
+          <tr><td>Ball sort, 6 kinds, stacks of 4, 2 spares</td><td>7 ms, 10 ms</td><td>6 ms, 10 ms</td></tr>
+          <tr><td>Water sort, 8 kinds</td><td>20 ms, 26 ms</td><td>18 ms, 26 ms</td></tr>
+          <tr><td>Hidden pieces, 6 kinds, 3 spares, no way to get stuck</td><td>0.1 s, 0.14 s</td><td>0.1 s, 0.14 s</td></tr>
+          <tr><td>Ball sort, 10 kinds, 2 locks</td><td>0.25 s, 0.48 s</td><td>30 ms, 55 ms</td></tr>
+          <tr><td>Ball sort, 12 kinds</td><td>0.25 s, 0.53 s</td><td>0.24 s, 0.57 s</td></tr>
+          <tr><td>Ball sort, 10 kinds, 3-high spares, aiming for 5 stars</td><td>0.45 s, 0.56 s</td><td>0.43 s, 0.52 s</td></tr>
+          <tr><td>Ball sort, 15 kinds</td><td>0.48 s, 1.4 s</td><td>0.47 s, 1.3 s</td></tr>
+          <tr><td>Ball sort, 8 kinds, stacks of 6</td><td>0.62 s, 1.2 s</td><td>0.58 s, 1.2 s</td></tr>
+          <tr><td>Ball sort, 8 kinds, kind spread 1</td><td>0.64 s, 1.1 s</td><td>0.47 s, 1.0 s</td></tr>
+        </table>
+        <p>The costly part is solving, which grows quickly with the number of kinds, the stack height, the spares and varied
+          kind sizes. A hint solves the puzzle again from where the player is, so on a big board it costs about as much as
+          generating. Settings Auto would fix are much slower: 9 kinds with 3 spares took up to 8.6 s, and 12 kinds with
+          kind spread 1 took up to 2 minutes and couldn't prove 2 of 6 deals.</p>
+        <ul>
+          <li>In the window, generation runs on a background thread with a progress bar and Cancel.</li>
+          <li>In a game, use the <span class="k">Async</span> methods, as the demo does for Endless and for hints, or make
+            levels ahead of time in the editor and ship them as a pack.</li>
+          <li>On WebGL there are no threads, so the demo generates and hints on the main thread there, and a big board
+            pauses the game for that long.</li>
+        </ul>
+      </div>
+
+      <div class="section">
+        <h2 id="input">The demo ignores taps or keys</h2>
+        <p>The demo uses the Input System package. Set <strong>Project Settings &gt; Player &gt; Active Input
+          Handling</strong> to <em>Input System Package</em> or <em>Both</em>. The hub and the HUD make an EventSystem with
+          the Input System's UI module when the scene has none. If your scene already has an EventSystem, its input module
+          has to match your input handling. Taps over a HUD button never reach the board.</p>
+      </div>
+
+      <div class="section">
+        <h2 id="pink">Pink or dark in a pipeline</h2>
+        <ul>
+          <li><strong>Pink in a build:</strong> the demo makes its materials in code, and a build strips shaders that only
+            code uses. Before every build, <span class="k">SortLookKeeper</span> writes
+            <code>Runtime/Demo/Resources/SimpleColorSortLook.mat</code> with the active pipeline's lit shader, so the build
+            keeps it. If you see pink, check that file exists after a build (deleting it is fine: the next build writes it
+            again).</li>
+          <li><strong>Dark or tinted in HDRP:</strong> out of the box HDRP uses physical light units, automatic exposure and
+            sky lighting. <span class="k">SortDemo.HdrpLook</span> (on by default) adds a global volume at priority 10 with
+            a fixed exposure and a gradient sky, and sets the sun in lux, so the demo looks the same as on the other
+            pipelines. Turn it off to let your own volumes and lights take over.</li>
+        </ul>
+      </div>
+
+      <div class="section">
+        <h2 id="progress">Resetting the demo's progress</h2>
+        <p>The demo saves each pack level's best moves in PlayerPrefs, under
+          <code>SimpleColorSort.Demo.Best.&lt;pack name&gt;.&lt;level&gt;</code>. Call
+          <span class="k">SortProgress.Clear(packName, count)</span> to forget a pack, or delete those keys. A pack's
+          progress is filed under its pack name, so renaming a pack starts it fresh.</p>
+      </div>
+
+      <div class="section">
+        <h2 id="seeds">Seeds and versions</h2>
+        <p>The same settings and seed always give the same puzzle within a version of Simple Color Sort. A future version
+          that improves the generator may change what a seed produces. Saved assets store the puzzle itself, not just its
+          seed, so your saved puzzles and packs never change. Verified generation stores the seed that actually worked, such
+          as <code>level-7#3</code>, so copying a puzzle's own seed always rebuilds that exact puzzle.</p>
+      </div>
+
+      <div class="section">
+        <h2 id="console">Console messages</h2>
+        <ul>
+          <li><strong>"[Simple Color Sort] Documentation page not found"</strong>: the documentation menu looks for these
+            pages in a folder whose path contains <code>SimpleColorSort</code> and <code>Documentation</code>. Keep the
+            Documentation folder inside the Simple Color Sort folder.</li>
+          <li><strong>"[Simple Color Sort] Generation failed"</strong>: something went wrong on the window's generation
+            thread. Please send the message with your settings and seed.</li>
+          <li><strong>"[Simple Color Sort] Kept ... in the build for the demo"</strong>: the build step wrote the look
+            material, which is expected after you switch render pipelines.</li>
+          <li><strong>"[Simple Color Sort] No lit shader found for the active render pipeline"</strong>: the pipeline asset
+            has no default material, so the demo may draw pink in a build. Give the pipeline asset a default material.</li>
+          <li><strong>"[Simple Color Sort] Exported 24 file(s) from ..."</strong>: a pack's Export all finished.</li>
+          <li><strong>"Simple Color Sort hub: no picture for ..."</strong>: a mode card's picture couldn't be drawn. The
+            card still works without it.</li>
+        </ul>
+      </div>
+
+      <div class="section">
+        <h2 id="ask">Still stuck</h2>
+        <p>Email <a href="mailto:livingfailuregames@gmail.com">livingfailuregames@gmail.com</a> with your Unity version and,
+          for a question about one puzzle, its seed and settings. <strong>Copy seed</strong> and <strong>Copy
+          solution</strong> in the analysis pane make that easy, and a seed rebuilds the puzzle exactly.</p>
+      </div>
+
+    </main>
+  </div>
+
+  <div class="footer">
+    <p>Simple Color Sort by Living Failure. <a href="about.html">About and support</a></p>
+  </div>
+
+</div>
+</body>
+</html>

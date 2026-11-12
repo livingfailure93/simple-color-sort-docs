@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simple Color Sort - API Reference</title>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<div class="page-wrap">
+
+  <div class="format-selector" id="top">
+    <span class="format-label">View:</span>
+    <a href="index.html" class="format-link">Multi-Page</a>
+    <a href="single-page.html" class="format-link">Single Page</a>
+  </div>
+
+  <nav class="navbar"><ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="quick-start.html">Quick Start</a></li>
+    <li><a href="generating.html">Generating</a></li>
+    <li><a href="api-reference.html" class="active">API Reference</a></li>
+    <li><a href="demos.html">Demos</a></li>
+    <li><a href="troubleshooting.html">Troubleshooting</a></li>
+    <li><a href="about.html">About</a></li>
+  </ul></nav>
+
+  <div class="hero">
+    <h1>API Reference</h1>
+    <p class="tagline">The public types, what each member does, and how they fit together.</p>
+  </div>
+
+  <div class="page-layout">
+    <aside class="toc">
+      <h3>On this page</h3>
+      <ul>
+        <li><a href="#layout">Assemblies</a></li>
+        <li><a href="#generator">SortGenerator</a></li>
+        <li><a href="#settings">SortSettings and enums</a></li>
+        <li><a href="#data">SortData and SortStack</a></li>
+        <li><a href="#play">Playing: SortRules</a></li>
+        <li><a href="#solver">Solving and rating</a></li>
+        <li><a href="#presets">Presets, Auto and audit</a></li>
+        <li><a href="#pictures">Pictures</a></li>
+        <li><a href="#assets">ScriptableObjects</a></li>
+        <li><a href="#demo">Demo components</a></li>
+        <li><a href="#blocks">Building blocks</a></li>
+      </ul>
+    </aside>
+    <main class="content">
+
+      <div class="section">
+        <h2 id="layout">Assemblies</h2>
+        <table>
+          <tr><th>Assembly</th><th>What it holds</th></tr>
+          <tr><td><code>SimpleColorSort</code></td><td>The core: the generator, the solver, the play rules, the puzzle data,
+            the pictures and the ScriptableObjects. It references no packages, and everything except the asset types is
+            plain C# that also runs outside Unity.</td></tr>
+          <tr><td><code>SimpleColorSort.Demo</code></td><td>The 3D demo: the board, the game, the HUD, the hub, sounds and
+            effects. It uses the Input System and Unity UI packages, and HDRP when that package is installed.</td></tr>
+          <tr><td><code>SimpleColorSort.Editor</code></td><td>The Color Sort Generator window, the inspectors, the
+            documentation menu and the build step that keeps the demo's shader. Editor only.</td></tr>
+        </table>
+        <p>Everything below is in the <span class="k">SimpleColorSort</span> namespace unless it says
+          <span class="k">SimpleColorSort.Demo</span>. Stacks are numbered from 0, and kinds are numbers from 0 to 14.</p>
+      </div>
+
+      <div class="section">
+        <h2 id="generator">SortGenerator</h2>
+        <p>The entry point. Every method copies and clamps the settings first, so your object is never changed, and the
+          same settings with the same seed always give the same puzzle. A null settings object means the defaults, and an
+          empty seed means a fresh random one.</p>
+        <table>
+          <tr><th>Method</th><th>What it does</th></tr>
+          <tr><td><code>SortData Generate(SortSettings settings)</code></td><td>One puzzle from this exact seed, solved and
+            rated.</td></tr>
+          <tr><td><code>SortData GenerateVerified(SortSettings settings, CancellationToken cancel = default)</code></td>
+            <td>Tries the seed, then the seed with <code>#1</code>, <code>#2</code> and so on, up to
+            <code>MaxAttempts</code>, until a puzzle is sound (proven, solvable, inside the par window, and with no way to
+            get stuck when asked) and hits the star and Traps targets. On a miss it returns the closest puzzle with a note.
+            If it is cancelled before the first puzzle, it throws <code>OperationCanceledException</code>.</td></tr>
+          <tr><td><code>List&lt;SortData&gt; GenerateBatch(SortSettings settings, int count, CancellationToken cancel = default)</code></td>
+            <td>A pack of verified puzzles with seeds <code>root-0</code>, <code>root-1</code> and so on.</td></tr>
+          <tr><td><code>Task&lt;SortData&gt; GenerateAsync(...)</code>, <code>GenerateVerifiedAsync(...)</code></td><td>The same
+            on a background thread.</td></tr>
+          <tr><td><code>Task&lt;List&lt;SortData&gt;&gt; GenerateBatchAsync(SortSettings settings, int count, IProgress&lt;int&gt; progress = null, CancellationToken cancel = default)</code></td>
+            <td>A batch on a background thread, reporting how many are done (1 to count).</td></tr>
+          <tr><td><code>bool IsSound(SortData m, SortSettings s)</code>, <code>bool HitsTargets(SortData m, SortSettings s)</code></td>
+            <td>The two tests verified generation uses: the hard requirements, and the star and Traps targets (a target of 0
+            is always met).</td></tr>
+        </table>
+      </div>
+
+      <div class="section">
+        <h2 id="settings">SortSettings and enums</h2>
+        <p><span class="k">SortSettings</span> holds every input to the generator. Each field, its range and what it does
+          is on the <a href="generating.html">Generating</a> page. It also has:</p>
+        <table>
+          <tr><th>Member</th><th>What it does</th></tr>
+          <tr><td><code>SortSettings Clamp()</code></td><td>Puts every field into its valid range, in place, and returns the
+            same object.</td></tr>
+          <tr><td><code>SortSettings Clone()</code></td><td>A copy.</td></tr>
+          <tr><td><code>const int MaxLocks</code></td><td>2, the most locks a generated puzzle gets.</td></tr>
+        </table>
+        <table>
+          <tr><th>Enum</th><th>Values</th></tr>
+          <tr><td><code>SortRule</code></td><td><code>One</code> (ball sort: the top piece) and <code>Run</code> (water sort:
+            the run of one kind on top, as much as fits)</td></tr>
+          <tr><td><code>MoveBlock</code></td><td>Why a move isn't allowed: <code>None</code> (it is), <code>NoStack</code>,
+            <code>SameStack</code>, <code>Empty</code>, <code>Full</code>, <code>Mismatch</code> (another kind on top of the
+            target) and <code>Locked</code></td></tr>
+          <tr><td><code>ExportStyle</code></td><td><code>AsShown</code>, <code>Printable</code> and
+            <code>AnswerKey</code></td></tr>
+        </table>
+      </div>
+
+      <div class="section">
+        <h2 id="data">SortData and SortStack</h2>
+        <p>One puzzle, plain and serializable. The generator fills in the board and the verdict, and you can build one by
+          hand too: fill <code>Stacks</code> and <code>Rule</code>, then call <code>SortSolver.Verify</code>.</p>
+        <table>
+          <tr><th>Member</th><th>What it is</th></tr>
+          <tr><td><code>List&lt;SortStack&gt; Stacks</code></td><td>The stacks, in order.</td></tr>
+          <tr><td><code>SortRule Rule</code></td><td>One or Run.</td></tr>
+          <tr><td><code>bool Hidden</code></td><td>Only each stack's top piece shows at the start.</td></tr>
+          <tr><td><code>SortSettings Settings</code>, <code>string Seed</code></td><td>What it was made from, so it can be
+            made again. <code>bool Generated</code> is true when both are set.</td></tr>
+          <tr><td><code>bool Complete</code></td><td>The solver searched every reachable position, so every fact below is
+            proven. False means the state budget cut the search short.</td></tr>
+          <tr><td><code>bool Solvable</code>, <code>int Par</code></td><td>Whether it can be sorted, and the fewest moves it
+            takes (-1 when no solution was found). The par is exact whenever a solution was found, even if the search
+            stopped early.</td></tr>
+          <tr><td><code>List&lt;SortMove&gt; Solution</code></td><td>One best solution, as moves.</td></tr>
+          <tr><td><code>long OptimalCount</code>, <code>bool CountComplete</code>, <code>bool Unique</code></td><td>How many
+            best solutions there are, counted with stacks of the same height treated as the same; whether that count is
+            complete (it stops at 1,000,000,000); and whether there is exactly one.</td></tr>
+          <tr><td><code>bool CanGetStuck</code>, <code>float DeadEndShare</code></td><td>Whether a player can reach a
+            position that can never be sorted, and the share of reachable positions that are such dead ends, from 0 to 1
+            (-1 when the search was cut).</td></tr>
+          <tr><td><code>int Difficulty</code>, <code>int Traps</code>, <code>float Score</code></td><td>The 1 to 5 star rating,
+            the 1 to 5 Traps rating (both 0 when unsolvable or not proven), and the score the stars come from.</td></tr>
+          <tr><td><code>long States</code></td><td>The positions the solver explored.</td></tr>
+          <tr><td><code>List&lt;string&gt; Notes</code></td><td>Plain-words notes from the generator and the solver.</td></tr>
+          <tr><td><code>StackCount</code>, <code>KindCount</code>, <code>PieceCount</code>, <code>LockCount</code></td><td>Counts
+            worked out from the stacks.</td></tr>
+          <tr><td><code>SortData Clone()</code></td><td>A deep copy.</td></tr>
+          <tr><td><code>MaxKinds</code>, <code>MaxStacks</code>, <code>MaxCapacity</code></td><td>The limits: 15 kinds, 24 stacks
+            and 12 pieces a stack.</td></tr>
+        </table>
+        <table>
+          <tr><th>Type</th><th>What it holds</th></tr>
+          <tr><td><code>SortStack</code></td><td><code>int Capacity</code>, <code>List&lt;int&gt; Pieces</code> (bottom first, so
+            the last one is the top) and <code>int LockKind</code>: the key kind of a locked stack, or -1.
+            <code>bool Locked</code> is true when it has a lock. <code>new SortStack(capacity, pieces...)</code> makes one,
+            and <code>Clone()</code> copies it.</td></tr>
+          <tr><td><code>SortMove</code></td><td>A move: <code>From</code>, <code>To</code> and <code>Count</code>, the pieces it
+            carried.</td></tr>
+        </table>
+      </div>
+
+      <div class="section">
+        <h2 id="play">Playing: SortRules</h2>
+        <p>The rules a game plays by. They are the same rules the solver counted with, so a game built on them always agrees
+          with the par.</p>
+        <table>
+          <tr><th>Method</th><th>What it does</th></tr>
+          <tr><td><code>SortPlay NewGame(SortData m)</code></td><td>The starting position.</td></tr>
+          <tr><td><code>bool TryMove(SortData m, SortPlay play, int from, int to, out int moved, out string reason)</code></td>
+            <td>Makes a move if it is allowed and updates the position in place: the top piece (One) or the run of one kind
+            on top, as much as fits (Run). <code>moved</code> says how many pieces went. On a refusal it returns false with a
+            short reason. Overloads leave out <code>moved</code>, or both.</td></tr>
+          <tr><td><code>MoveBlock Blocked(SortData m, SortPlay play, int from, int to)</code></td><td>Why a move isn't
+            allowed, without changing anything.</td></tr>
+          <tr><td><code>int MoveCount(SortData m, SortPlay play, int from, int to)</code></td><td>How many pieces a move would
+            carry, or 0 when it isn't allowed, so a game can show it before the move.</td></tr>
+          <tr><td><code>List&lt;SortMove&gt; LegalMoves(SortData m, SortPlay play)</code></td><td>Every allowed move from here
+            (none once it is sorted).</td></tr>
+          <tr><td><code>bool Hint(SortData m, SortPlay play, out SortMove move, int stateBudget = 1000000)</code></td><td>The
+            first move of a best way on from here. False when the position is sorted, can never be sorted any more, or no
+            solution turned up within the budget. It sees every piece, hidden ones included.</td></tr>
+          <tr><td><code>bool IsLocked(SortData m, SortPlay play, int stack)</code></td><td>True while a stack is still locked:
+            its key kind isn't sorted yet.</td></tr>
+          <tr><td><code>bool IsSolved(SortData m, SortPlay play)</code></td><td>Every stack is empty or holds one kind, and no
+            kind is split over two stacks.</td></tr>
+          <tr><td><code>bool Validate(SortData m, out string error)</code></td><td>Checks that the data makes sense: 2 to 24
+            stacks, sizes in range, no stack over its capacity, and enough room to sort at all. It doesn't say whether the
+            puzzle can be solved; the solver does.</td></tr>
+        </table>
+        <p><span class="k">SortPlay</span> is the position in play:</p>
+        <table>
+          <tr><th>Member</th><th>What it is</th></tr>
+          <tr><td><code>int Height(stack)</code>, <code>int Capacity(stack)</code></td><td>Pieces on a stack, and how many it
+            holds.</td></tr>
+          <tr><td><code>int Piece(stack, index)</code>, <code>int Top(stack)</code>, <code>int[] Pieces(stack)</code></td><td>The
+            kind at a place (counted from the bottom), the top kind (-1 when empty), and every piece bottom first.</td></tr>
+          <tr><td><code>bool IsHidden(stack, index)</code></td><td>True when that piece hasn't shown yet, so a game draws it face
+            down. <code>Piece</code> still says what it is.</td></tr>
+          <tr><td><code>StackCount</code>, <code>Clone()</code></td><td>The stack count, and a copy.</td></tr>
+          <tr><td><code>byte[] Cells</code>, <code>int[] Offsets</code>, <code>int[] Unseen</code></td><td>The raw state:
+            every place bottom first per stack (0 = empty, kind + 1 = a piece), where each stack starts, and how many pieces
+            at the bottom of each stack haven't shown yet.</td></tr>
+        </table>
+      </div>
+
+      <div class="section">
+        <h2 id="solver">Solving and rating</h2>
+        <table>
+          <tr><th>Member</th><th>What it does</th></tr>
+          <tr><td><code>SortVerdict SortSolver.Solve(SortData m, int stateBudget = DefaultBudget)</code></td><td>Solves a
+            puzzle from its start.</td></tr>
+          <tr><td><code>SortVerdict SortSolver.SolveFrom(SortData m, SortPlay play, int stateBudget = DefaultBudget)</code></td>
+            <td>Solves on from a position in play: its <code>Par</code> is the moves still needed.</td></tr>
+          <tr><td><code>SortVerdict SortSolver.Verify(SortData m, int stateBudget = DefaultBudget)</code></td><td>Solves and
+            writes the verdict and both ratings into the puzzle. Use it after building a puzzle by hand.</td></tr>
+          <tr><td><code>SortSolver.DefaultBudget</code>, <code>SortSolver.CountCap</code></td><td>1,000,000 positions, and the
+            1,000,000,000 where the best-solution count stops.</td></tr>
+          <tr><td><code>SortDifficulty.Stars(m)</code>, <code>Traps(m)</code>, <code>Score(m)</code></td><td>The ratings from a
+            solved puzzle, and the bands they use (<code>Bands</code>, <code>TrapBands</code>), as described on the
+            <a href="generating.html#ratings">Generating</a> page.</td></tr>
+        </table>
+        <p><span class="k">SortVerdict</span> holds <code>Solvable</code>, <code>Par</code>, <code>Moves</code> (one best
+          solution), <code>Count</code>, <code>CountComplete</code>, <code>Unique</code>, <code>CanGetStuck</code>,
+          <code>DeadEnds</code>, <code>DeadEndShare</code>, <code>Explored</code> and <code>BudgetCut</code>.</p>
+      </div>
+
+      <div class="section">
+        <h2 id="presets">Presets, Auto and audit</h2>
+        <table>
+          <tr><th>Member</th><th>What it does</th></tr>
+          <tr><td><code>SortPresets.All</code></td><td>The 13 presets. Each <code>SortPreset</code> has a <code>Name</code>
+            ("Classic/Ball sort"), a <code>Description</code>, and <code>Make()</code>, which returns fresh settings.</td></tr>
+          <tr><td><code>SortSettings SortPresets.Tune(SortSettings s, List&lt;string&gt; changes)</code></td><td>The Auto
+            button: a copy with settings that fight each other fixed, and a line in <code>changes</code> for each
+            fix.</td></tr>
+          <tr><td><code>bool SortAudit.MeetsRequest(SortData m)</code></td><td>True when a puzzle got everything its settings
+            asked for. A hand-made puzzle only needs to be proven and solvable.</td></tr>
+          <tr><td><code>bool SortAudit.Verify(SortData m, out string before, out string after)</code></td><td>Solves again and
+            restamps the verdict. Returns true when the verdict changed.</td></tr>
+          <tr><td><code>SortData SortAudit.Reroll(SortData m)</code></td><td>A fresh puzzle from the same settings and a new
+            seed, or null for a hand-made one.</td></tr>
+          <tr><td><code>string SortAudit.Short(SortData m)</code></td><td>One line, such as "Ball sort, 6 kinds on 8 stacks,
+            par 21, 3 stars, Traps 2".</td></tr>
+        </table>
+      </div>
+
+      <div class="section">
+        <h2 id="pictures">Pictures</h2>
+        <p><span class="k">SortExport</span> draws a puzzle with no Unity code at all, so it also works in tools and on a
+          server.</p>
+        <table>
+          <tr><th>Member</th><th>What it does</th></tr>
+          <tr><td><code>byte[] Png(SortData m, ExportOptions options = null)</code></td><td>A .png file's bytes.</td></tr>
+          <tr><td><code>string Svg(SortData m, ExportOptions options = null)</code></td><td>An SVG document, which stays
+            sharp at any size.</td></tr>
+          <tr><td><code>byte[] Pixels(SortData m, ExportOptions options, out int width, out int height)</code></td><td>Raw
+            RGBA bytes, top row first. Another overload also gives a <code>PictureFrame</code>, whose
+            <code>StackAt(x, y)</code> and <code>StackBox</code> map a point on the picture to a stack and back.</td></tr>
+          <tr><td><code>int FitSize(SortData m, ExportOptions options, int maxWidth, int maxHeight)</code></td><td>The
+            <code>Size</code> that fits a picture in a box.</td></tr>
+          <tr><td><code>SortPlay PlayAt(SortData m, int step, out SortMove last)</code></td><td>The position after the first
+            <code>step</code> moves of the stored solution.</td></tr>
+          <tr><td><code>string Caption(SortData m, int step)</code></td><td>A line for that moment, such as "Move 3 of 21: stack
+            2 onto stack 5, 2 pieces. Stack 4 unlocks."</td></tr>
+          <tr><td><code>string Describe(SortData m, SortPlay play, int stack)</code></td><td>A tooltip line about one stack:
+            what's on it, how full it is, and its lock.</td></tr>
+          <tr><td><code>GlyphPiece[] GlyphPieces(int kind)</code></td><td>A kind's shape as polygons, discs, rings and
+            strokes at unit size, so your own drawing can use the same 15 shapes.</td></tr>
+        </table>
+        <p><span class="k">ExportOptions</span> has <code>Style</code>, <code>Size</code> (the longer side in pixels,
+          1600 by default), <code>Step</code> (-1 for the start, or a step of the solution), <code>PerRow</code> (0 for one
+          row up to 8 stacks, then two), <code>ShowHidden</code>, <code>Numbers</code> and <code>Legend</code>.
+          <span class="k">SortLook</span> has the 15 kinds' <code>Colours</code>, <code>ColourNames</code> and
+          <code>ShapeNames</code>, <code>Name(kind)</code> ("green diamond") and <code>IsLight(kind)</code>, which says
+          whether to draw the kind's shape dark on it.</p>
+      </div>
+
+      <div class="section">
+        <h2 id="assets">ScriptableObjects</h2>
+        <table>
+          <tr><th>Type</th><th>What it holds</th></tr>
+          <tr><td><code>SortPuzzleAsset</code></td><td>One puzzle: <code>Puzzle</code> and <code>Label</code>, plus shortcuts
+            to its verdict (<code>Rule</code>, <code>StackCount</code>, <code>KindCount</code>, <code>Hidden</code>,
+            <code>LockCount</code>, <code>Solvable</code>, <code>IsUnique</code>, <code>CanGetStuck</code>,
+            <code>OptimalCount</code>, <code>Par</code>, <code>Difficulty</code>, <code>Traps</code>, <code>Seed</code>) and
+            <code>Set(data, label)</code>.</td></tr>
+          <tr><td><code>SortPuzzlePack</code></td><td>An ordered list of puzzles: <code>PackName</code>,
+            <code>Puzzles</code>, <code>Count</code>, <code>Get(index)</code> (null when out of range), <code>Set</code>,
+            <code>Add</code>, <code>Replace(index, data)</code> and <code>Clear()</code>.</td></tr>
+          <tr><td><code>PuzzleAssets</code></td><td><code>CreatePuzzle(data, label)</code> and
+            <code>CreatePack(puzzles, packName)</code> make new instances in memory, which you can save with
+            <code>AssetDatabase.CreateAsset</code> in the editor or use at runtime.</td></tr>
+          <tr><td><code>IPuzzleProvider</code></td><td>Both asset types implement it: <code>AppendTo(List&lt;SortData&gt;
+            levels)</code> adds their puzzles in order, so one list in the inspector can take either.</td></tr>
+        </table>
+        <p>Both are created by the Color Sort Generator's Save menu, not by an empty right-click Create.</p>
+      </div>
+
+      <div class="section">
+        <h2 id="demo">Demo components</h2>
+        <p>These are in <span class="k">SimpleColorSort.Demo</span>. The <a href="demos.html">Demos</a> page explains how
+          they fit together.</p>
+        <table>
+          <tr><th>Type</th><th>What it does</th></tr>
+          <tr><td><code>SortDemo</code></td><td>The one component the demo scene needs. It builds the board, game, HUD, hub,
+            sounds and effects in code and runs the flow. Fields: <code>Camera</code>, <code>Pitch</code>,
+            <code>HdrpLook</code>, <code>UiThroughCamera</code> and a level pack per mode. Methods include
+            <code>Setup()</code>, <code>PlayEndless(mode, rule, stars)</code>, <code>PlayLevel(mode, index)</code>,
+            <code>Generate(mode, settings)</code>, <code>Begin(puzzle)</code>, <code>NextGame()</code> and
+            <code>BackToHub()</code>.</td></tr>
+          <tr><td><code>SortGame</code></td><td>Plays a puzzle on a <code>SortView3D</code>: taps, moves against par, undo,
+            restart, hints and solving by itself. Start a game with <code>Begin(puzzle)</code>, drive it with taps or
+            <code>Tap(stack)</code>, <code>Undo()</code>, <code>Restart()</code>, <code>Hint()</code> and
+            <code>StartAutoSolve()</code>, and listen to <code>Moved</code>, <code>Refused</code>, <code>Won</code>,
+            <code>Said</code>, <code>Cue</code> and <code>Moment</code>.</td></tr>
+          <tr><td><code>SortView3D</code></td><td>Builds a puzzle in 3D from meshes made in code, with no prefabs or glass
+            shaders, and animates it: <code>Build(puzzle)</code>, <code>Show(play)</code>, <code>Lift</code>,
+            <code>Fly</code>, <code>Pour</code>, <code>ShowHint</code>, <code>FrameCamera</code>, <code>StackAt(camera,
+            screenPoint)</code> and <code>Moment</code>.</td></tr>
+          <tr><td><code>SortHud</code></td><td>The in-game HUD and win panel, in uGUI with the built-in font.
+            <code>FreeAreas(camera)</code> says where the board can go without the HUD covering it.</td></tr>
+          <tr><td><code>SortHub</code></td><td>The front screen: the welcome panel, the mode cards, and each mode's Endless
+            and Level Pack setup.</td></tr>
+          <tr><td><code>SortMode</code>, <code>SortModes</code></td><td>The four demo modes, their names, colours, sample
+            puzzles and the Endless recipe for each mode, rule and star count.</td></tr>
+          <tr><td><code>SortProgress</code></td><td>Each pack level's best moves, kept in PlayerPrefs: <code>Best</code>,
+            <code>Record</code>, <code>Clear</code> and <code>NameOf</code>.</td></tr>
+          <tr><td><code>SortBeeper</code></td><td>Sounds made in code for every <code>SortCue</code>, with no audio
+            files.</td></tr>
+          <tr><td><code>SortEffects</code></td><td>Small effects (sparkles, bursts, confetti) from a pool of primitives, for
+            every <code>SortMoment</code>.</td></tr>
+          <tr><td><code>SortMeshes</code></td><td>The meshes, made in code: the ball, the liquid bands, the tube and each kind's
+            shape.</td></tr>
+          <tr><td><code>DemoLook</code>, <code>DemoHdrp</code></td><td>The demo's colours and materials for the active render
+            pipeline, and the HDRP volume that gives it the same look.</td></tr>
+        </table>
+      </div>
+
+      <div class="section">
+        <h2 id="blocks">Building blocks</h2>
+        <p>The pieces the generator is made of are public too, for anyone who wants to build their own pipeline. Most
+          projects never need them.</p>
+        <table>
+          <tr><th>Type</th><th>What it does</th></tr>
+          <tr><td><code>SortBuilder</code></td><td><code>Build(settings, seed)</code> deals one puzzle from clamped settings and
+            an exact seed and solves it, which is what every <code>SortGenerator</code> method calls.</td></tr>
+          <tr><td><code>Rng</code></td><td>The small deterministic random generator, seeded from a string.</td></tr>
+        </table>
+      </div>
+
+    </main>
+  </div>
+
+  <div class="footer">
+    <p>Simple Color Sort by Living Failure. <a href="about.html">About and support</a></p>
+  </div>
+
+</div>
+</body>
+</html>

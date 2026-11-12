@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simple Color Sort - Generating</title>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<div class="page-wrap">
+
+  <div class="format-selector" id="top">
+    <span class="format-label">View:</span>
+    <a href="index.html" class="format-link">Multi-Page</a>
+    <a href="single-page.html" class="format-link">Single Page</a>
+  </div>
+
+  <nav class="navbar"><ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="quick-start.html">Quick Start</a></li>
+    <li><a href="generating.html" class="active">Generating</a></li>
+    <li><a href="api-reference.html">API Reference</a></li>
+    <li><a href="demos.html">Demos</a></li>
+    <li><a href="troubleshooting.html">Troubleshooting</a></li>
+    <li><a href="about.html">About</a></li>
+  </ul></nav>
+
+  <div class="hero">
+    <h1>Generating</h1>
+    <p class="tagline">Every setting, what it changes, and how the generator keeps its promises.</p>
+  </div>
+
+  <div class="page-layout">
+    <aside class="toc">
+      <h3>On this page</h3>
+      <ul>
+        <li><a href="#window">The Color Sort Generator window</a></li>
+        <li><a href="#board">Board</a></li>
+        <li><a href="#mixed">Mixed capacity</a></li>
+        <li><a href="#gimmicks">Gimmicks</a></li>
+        <li><a href="#quality">Quality</a></li>
+        <li><a href="#ratings">How the ratings work</a></li>
+        <li><a href="#auto">Auto and presets</a></li>
+        <li><a href="#seeds">Seeds, batches and saving</a></li>
+        <li><a href="#honesty">Limits and notes</a></li>
+        <li><a href="#code">Generating from code</a></li>
+      </ul>
+    </aside>
+    <main class="content">
+
+      <div class="section">
+        <h2 id="window">The Color Sort Generator window</h2>
+        <p>Open <strong>Window &gt; Living Failure &gt; Simple Color Sort &gt; Color Sort Generator</strong>. The settings
+          are on the left in four sections (Board, Mixed capacity, Gimmicks and Quality), with <strong>Auto</strong>,
+          <strong>Presets</strong> and <strong>Reset</strong> above them. The puzzles you've made are on the right, one at
+          a time with the analysis pane, and the arrows page through them.</p>
+        <p>Every puzzle the window makes goes through <strong>verified generation</strong>: if a deal misses what you
+          asked for, the generator deals again with the next seed, and if none of its tries succeed it gives you the
+          closest one with a note saying why. Generation runs on a background thread with a progress bar and a
+          <strong>Cancel</strong> button, and your settings and the unsaved puzzles survive a recompile.</p>
+        <p>Each table below gives the label in the window, the matching field on <span class="k">SortSettings</span> for
+          code, its range and its default. Values outside the range are clamped, so code can pass anything.</p>
+      </div>
+
+      <div class="section">
+        <h2 id="board">Board</h2>
+        <table>
+          <tr><th>Setting</th><th>Field</th><th>Range</th><th>What it does</th></tr>
+          <tr><td>Rule</td><td><code>Rule</code></td><td>One, Run (One)</td><td><strong>One</strong> is ball sort: a move
+            carries the top piece. <strong>Run</strong> is water sort: a move pours the whole run of one kind on top, as
+            much of it as fits.</td></tr>
+          <tr><td>Kinds</td><td><code>Kinds</code></td><td>2 to 15 (6)</td><td>How many kinds (colours). Each kind fills
+            one stack when sorted. This is the main difficulty dial: with stacks of 4 and 2 spares, 6 kinds rate 2 to 3
+            stars, 8 kinds 3 to 4, 10 kinds 4, and 12 kinds 4 to 5.</td></tr>
+          <tr><td>Stack height</td><td><code>Capacity</code></td><td>2 to 12 (4)</td><td>How many pieces a stack holds,
+            which is also how many pieces each kind has.</td></tr>
+          <tr><td>Spare stacks</td><td><code>EmptyStacks</code></td><td>0 to 24 minus Kinds (2)</td><td>Empty stacks to
+            work with. 2 is the genre's usual. With 1, most deals of 5 or more kinds can't be sorted at all, and 3 makes
+            easier puzzles and much bigger searches.</td></tr>
+        </table>
+        <p>A board has at most 24 stacks: the kinds plus the spares.</p>
+      </div>
+
+      <div class="section">
+        <h2 id="mixed">Mixed capacity</h2>
+        <table>
+          <tr><th>Setting</th><th>Field</th><th>Range</th><th>What it does</th></tr>
+          <tr><td>Kind spread</td><td><code>KindSpread</code></td><td>0 to the smaller of Stack height minus 2 and 12
+            minus Stack height (0)</td><td>Kinds of different sizes: each kind gets Stack height plus or minus up to this
+            many pieces, and the stack it is dealt into holds exactly that many. It makes puzzles harder and more varied,
+            but the searches grow 10 to 20 times (measured), so it suits boards of up to about 8 kinds.</td></tr>
+          <tr><td>Spare height</td><td><code>SpareCapacity</code></td><td>0, or 2 to 12 (0)</td><td>How many pieces each
+            spare stack holds, where 0 means as tall as the stacks. Short spares are the cheap way to make a board harder
+            without making it bigger: 6 kinds with spares 2 or 3 high rate like 8 kinds with full ones (measured). Tall
+            spares make puzzles easier and the searches much bigger.</td></tr>
+        </table>
+      </div>
+
+      <div class="section">
+        <h2 id="gimmicks">Gimmicks</h2>
+        <table>
+          <tr><th>Setting</th><th>Field</th><th>Range</th><th>What it does</th></tr>
+          <tr><td>Locks</td><td><code>Locks</code></td><td>0 to 2 (0)</td><td>Starting stacks that take no move on or off
+            until their key kind is sorted, and then open for good. One lock needs 3 kinds and two need 5. Each lock has
+            its own key kind, and a key never has a piece on a locked stack, so every lock can open. Locks give a puzzle
+            an order to work in, but they don't make it harder (measured: the par moves by 0 or 1).</td></tr>
+          <tr><td>Hidden pieces</td><td><code>Hidden</code></td><td>on or off (off)</td><td>Only each stack's top piece
+            shows at the start, and a piece shows once it reaches the top, then stays shown. The solver sees everything,
+            so the par is the par with full sight: a careful player needs about 5 to 20% more moves (measured). Hidden
+            turns <strong>No soft locks</strong> on unless Allow stuck is set.</td></tr>
+          <tr><td>Allow stuck</td><td><code>HiddenAllowsStuck</code></td><td>on or off (off)</td><td>With Hidden pieces,
+            allow puzzles that can get stuck. Puzzles with no way to get stuck only exist up to about 6 kinds, so bigger
+            hidden boards need this. Then a careful player walks into a dead end about one game in eight by bad luck
+            (measured on 6 kinds with stacks of 4 and 2 spares), so your game should offer undo or restart.</td></tr>
+        </table>
+        <div class="callout info"><p>Locks are proven by the solver together with the rest of the puzzle: whether each lock
+          is still closed is part of every position it searches. Hidden pieces don't change which moves are allowed, so
+          the solver plays them with full sight.</p></div>
+      </div>
+
+      <div class="section">
+        <h2 id="quality">Quality</h2>
+        <table>
+          <tr><th>Setting</th><th>Field</th><th>Range</th><th>What it does</th></tr>
+          <tr><td>No soft locks</td><td><code>NoSoftLocks</code></td><td>on or off (off)</td><td>Only keep puzzles where no
+            sequence of moves can leave the board unsortable. Such deals only exist on small boards (about 5 kinds with 2
+            spares, or 6 with 3). It is off by default because on most boards of 6 or more kinds some position is a dead
+            end (measured), and getting stuck is part of the genre. Every puzzle reports it either way.</td></tr>
+          <tr><td>Target stars</td><td><code>TargetDifficulty</code></td><td>0 to 5 (0)</td><td>0 means any. 1 to 5 keeps
+            dealing until a puzzle rates exactly that. Stars follow the board's size, so a target far from what the size
+            can reach comes back as the closest puzzle, with a note naming the range this size gave.</td></tr>
+          <tr><td>Target Traps</td><td><code>TargetTraps</code></td><td>0 to 5 (0)</td><td>0 means any. 1 to 5 asks for how
+            much of the puzzle is dead ends, where 1 means no way to get stuck. It varies from deal to deal, so dealing
+            again usually finds it.</td></tr>
+          <tr><td>Par window</td><td><code>MinPar</code>, <code>MaxPar</code></td><td>0 to 1000 (4, and 0)</td><td>A
+            puzzle needs at least MinPar moves, and at most MaxPar, where 0 means no upper limit.</td></tr>
+          <tr><td>Max attempts</td><td><code>MaxAttempts</code></td><td>1 to 500 (40)</td><td>Under Advanced: deals tried
+            for each puzzle before falling back to the closest one.</td></tr>
+          <tr><td>State budget</td><td><code>StateBudget</code></td><td>1,000 to 5,000,000 (1,000,000)</td><td>Under
+            Advanced: the positions the solver may explore for each deal. A deal that runs past it isn't fully proven, and
+            verified generation deals again.</td></tr>
+        </table>
+      </div>
+
+      <div class="section">
+        <h2 id="ratings">How the ratings work</h2>
+        <p>Every proven puzzle gets two ratings. Both come from the solver's full search, and both are 0 when the search
+          didn't finish or found no solution.</p>
+        <p><strong>Difficulty</strong> (1 to 5 stars) rates the whole puzzle. Its score is the par times (1 + 2 times the
+          dead-end share), where the dead-end share is the part of all reachable positions you can never finish from. The
+          par is the effort, and it is set mostly by the board's size. The dead-end share is the deal's own
+          trickiness.</p>
+        <table>
+          <tr><th>Stars</th><th>Score</th></tr>
+          <tr><td>1</td><td>under 12</td></tr>
+          <tr><td>2</td><td>12 to under 22</td></tr>
+          <tr><td>3</td><td>22 to under 36</td></tr>
+          <tr><td>4</td><td>36 to under 60</td></tr>
+          <tr><td>5</td><td>60 and up</td></tr>
+        </table>
+        <p>The bands grow about 1.65 times each step, because the effort multiplies as boards grow, and they were measured
+          over 1,463 proven puzzles. <strong>Traps</strong> (1 to 5) rates the deal alone, from the dead-end share:</p>
+        <table>
+          <tr><th>Traps</th><th>Dead-end share</th></tr>
+          <tr><td>1</td><td>none: there is no way to get stuck</td></tr>
+          <tr><td>2</td><td>under 5%</td></tr>
+          <tr><td>3</td><td>5% to under 12%</td></tr>
+          <tr><td>4</td><td>12% to under 25%</td></tr>
+          <tr><td>5</td><td>25% and up</td></tr>
+        </table>
+        <p>One board size reaches only one or two star levels, so to hit a star target, pick a size that can reach it:
+          more kinds, taller stacks or shorter spares for more stars, and fewer for less. Traps varies a lot between deals
+          of one size, so a Traps target is usually reached by dealing again.</p>
+      </div>
+
+      <div class="section">
+        <h2 id="auto">Auto and presets</h2>
+        <p><strong>Auto</strong> fixes settings that fight each other and tells you what it changed. The window also shows
+          what Auto would change, live, as a warning under the settings. In code it is
+          <span class="k">SortPresets.Tune</span>. Every fix comes from a measurement. It:</p>
+        <ul>
+          <li>lowers Locks to what the kinds allow (one lock needs 3 kinds and two need 5);</li>
+          <li>raises Spare stacks to 2 when there are none (no move is possible) or just one on 6 or more kinds (almost
+            never sortable);</li>
+          <li>turns No soft locks off on 7 or more kinds with stacks of 4 or more, where no such deals exist (with Hidden
+            pieces it turns Allow stuck on instead);</li>
+          <li>raises Spare stacks to 3 for 6 kinds with No soft locks, which needs a third spare;</li>
+          <li>lowers 3 or more Spare stacks to 2 on boards of more than 40 pieces, where the search outgrows its
+            budget;</li>
+          <li>sets Kind spread to 0 on more than 8 kinds, and Spare height back to the stacks' height when spares are
+            taller on 10 or more kinds, for the same reason;</li>
+          <li>raises Max attempts to 100 when there is a target, No soft locks or a hidden puzzle with no way to get
+            stuck.</li>
+        </ul>
+        <p><strong>Presets</strong> replace every setting with a ready-made recipe. In code they are
+          <span class="k">SortPresets.All</span>, and each one's <span class="k">Make()</span> gives a fresh
+          <span class="k">SortSettings</span>.</p>
+        <table>
+          <tr><th>Preset</th><th>What you get</th></tr>
+          <tr><td>Classic/Ball sort</td><td>6 kinds, stacks of 4, 2 spare stacks: the genre's everyday level.</td></tr>
+          <tr><td>Classic/Water sort</td><td>8 kinds, stacks of 4, 2 spares, and a move pours the whole run of one
+            colour on top.</td></tr>
+          <tr><td>Classic/Big board</td><td>12 kinds, stacks of 4, 2 spares: 4 to 5 stars.</td></tr>
+          <tr><td>Classic/Tall stacks</td><td>8 kinds, stacks of 5, 2 spares.</td></tr>
+          <tr><td>Difficulty/Relaxed</td><td>4 kinds and no way to get stuck: a first level.</td></tr>
+          <tr><td>Difficulty/Tight spares</td><td>6 kinds with spare stacks only 2 high, so it plays like 8 kinds on a
+            small board.</td></tr>
+          <tr><td>Difficulty/Expert</td><td>10 kinds with 3-high spares, aiming for 5 stars.</td></tr>
+          <tr><td>Difficulty/Full of traps</td><td>Water sort on 10 kinds, aiming for Traps 5: a quarter or more of
+            its positions are dead ends you can't finish from.</td></tr>
+          <tr><td>Gimmicks/Varied kind sizes</td><td>Kinds of 3, 4 or 5 pieces, each dealt into a stack its own
+            height.</td></tr>
+          <tr><td>Gimmicks/Locked stacks</td><td>8 kinds, with two stacks locked until their key kind is sorted.</td></tr>
+          <tr><td>Gimmicks/Hidden pieces</td><td>Only the tops show, on 5 kinds with 3 spares and no way to get
+            stuck.</td></tr>
+          <tr><td>Gimmicks/Hidden, big board</td><td>Hidden pieces on 8 kinds, with dead ends allowed, so offer undo or
+            restart.</td></tr>
+          <tr><td>Gimmicks/Everything</td><td>Water sort with varied kind sizes, 3-high spares and a lock.</td></tr>
+        </table>
+      </div>
+
+      <div class="section">
+        <h2 id="seeds">Seeds, batches and saving</h2>
+        <p>The same settings and the same seed always give the same puzzle. In the window, <strong>Random</strong> uses a
+          fresh seed for every Generate and shows the one it used. Turn Random off to type a seed and keep it, and
+          <strong>Copy</strong> copies it. Each puzzle in a batch gets its own seed, the batch's seed followed by a dash
+          and the puzzle's number (<code>-0</code>, <code>-1</code> and so on), and every puzzle stores its own seed,
+          which the analysis pane can copy.</p>
+        <p>Verified generation tries the seed itself first, then the same seed with <code>#1</code>, <code>#2</code> and so
+          on added, until a puzzle meets the request. A puzzle's stored seed is the one that worked, such as
+          <code>level-7-3#12</code>, so with the same settings it always rebuilds that exact puzzle.</p>
+        <p><strong>Batch count</strong> makes 1 to 50 puzzles per click and adds them to the set.
+          <strong>Clear on generate</strong> empties the set first, so each click replaces the batch. <strong>Only on
+          target</strong> hides the fallbacks, and the cross removes a puzzle from the set. <strong>Save</strong> then
+          writes <em>Current</em> as a <span class="k">SortPuzzleAsset</span>, or <em>Pack (all)</em> or <em>Pack (on
+          target only)</em> as a <span class="k">SortPuzzlePack</span>, using the name in <strong>Save name</strong> as the
+          suggestion.</p>
+      </div>
+
+      <div class="section">
+        <h2 id="honesty">Limits and notes</h2>
+        <p>The generator never quietly gives you less than you asked for. Whenever something didn't go to plan, the
+          puzzle's <span class="k">Notes</span> say what happened, and the analysis pane shows every one. Each note starts
+          with what it is about:</p>
+        <ul>
+          <li><strong>Target:</strong> no deal in the attempts had the stars or Traps you asked for. You got the closest,
+            and the note gives the range this board size reached and which way to change the settings.</li>
+          <li><strong>Verified:</strong> no deal in the attempts was proven solvable inside your par window, or without a
+            way to get stuck when you asked for that.</li>
+          <li><strong>Solver:</strong> the state budget ran out before the search finished. If a solution was found, its
+            par is still exact, but the count of best solutions is only a lower bound and the dead ends weren't counted;
+            if not, solvability isn't proven. Or there are more than 1,000,000,000 best move orders and the count stops
+            there.</li>
+          <li><strong>Deal:</strong> every deal had a stack that was already sorted, or no deal left enough kinds off the
+            locked stacks to be their keys, so the locks were left out.</li>
+          <li><strong>Hidden:</strong> a reminder that the par is with full sight, and, when the puzzle can get stuck, how
+            often a careful player walks into a dead end.</li>
+        </ul>
+        <p>Use <span class="k">SortAudit.MeetsRequest(puzzle)</span> to check whether a puzzle got everything its settings
+          asked for. A pack's inspector can re-roll every puzzle in the pack that didn't (<strong>Re-roll &gt;
+          Fallbacks</strong>).</p>
+      </div>
+
+      <div class="section">
+        <h2 id="code">Generating from code</h2>
+        <p>Everything the window does is available from code through <span class="k">SortGenerator</span>. Your settings
+          object is copied and clamped first, so it is never changed.</p>
+<pre><code>using SimpleColorSort;
+
+var s = new SortSettings
+{
+    Kinds = 7,
+    Hidden = true,
+    HiddenAllowsStuck = true,      // hidden puzzles with no way to get stuck stop at about 6 kinds
+    TargetDifficulty = 3,
+    Seed = "level-7",              // empty = a fresh random seed
+};
+
+SortData one = SortGenerator.Generate(s);            // one puzzle from this exact seed, solved and rated
+SortData good = SortGenerator.GenerateVerified(s);   // tries seeds until the puzzle meets the request
+List&lt;SortData&gt; pack = SortGenerator.GenerateBatch(s, 10);   // seeds level-7-0 to level-7-9, each verified</code></pre>
+        <p>Each one has an <span class="k">Async</span> version that runs on a background thread and takes a
+          <span class="k">CancellationToken</span>. In Unity, <span class="k">await</span> carries on on the main thread
+          afterwards. <span class="k">GenerateBatchAsync</span> also reports progress:</p>
+<pre><code>var progress = new Progress&lt;int&gt;(n =&gt; Debug.Log($"{n} of 10 done"));
+List&lt;SortData&gt; puzzles = await SortGenerator.GenerateBatchAsync(s, 10, progress, cancel.Token);</code></pre>
+        <div class="callout tip"><p>Generating takes from a few milliseconds on small boards to a second or two on the
+          biggest verified ones with a star target (measured on a desktop; a phone is slower), so in a game, generate with
+          the Async versions (the demo does) or ahead of time in the editor as a pack.</p></div>
+        <p>See the <a href="api-reference.html">API Reference</a> for everything on <span class="k">SortData</span>.</p>
+      </div>
+
+    </main>
+  </div>
+
+  <div class="footer">
+    <p>Simple Color Sort by Living Failure. <a href="about.html">About and support</a></p>
+  </div>
+
+</div>
+</body>
+</html>
