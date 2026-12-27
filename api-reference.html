@@ -264,14 +264,14 @@
           <tr><td><code>string Describe(SortData m, SortPlay play, int stack)</code></td><td>A tooltip line about one stack:
             what's on it, how full it is, and its lock.</td></tr>
           <tr><td><code>GlyphPiece[] GlyphPieces(int kind)</code></td><td>A kind's shape as polygons, discs, rings and
-            strokes at unit size, so your own drawing can use the same 15 shapes.</td></tr>
+            strokes at unit size, so your own drawing can use the same 15 shapes. Every polygon is convex.</td></tr>
         </table>
         <p><span class="k">ExportOptions</span> has <code>Style</code>, <code>Size</code> (the longer side in pixels,
           1600 by default), <code>Step</code> (-1 for the start, or a step of the solution), <code>PerRow</code> (0 for one
           row up to 8 stacks, then two), <code>ShowHidden</code>, <code>Numbers</code> and <code>Legend</code>.
           <span class="k">SortLook</span> has the 15 kinds' <code>Colours</code>, <code>ColourNames</code> and
-          <code>ShapeNames</code>, <code>Name(kind)</code> ("green diamond") and <code>IsLight(kind)</code>, which says
-          whether to draw the kind's shape dark on it.</p>
+          <code>ShapeNames</code>, <code>Name(kind)</code> ("green diamond") and <code>IsLight(kind)</code>, which
+          says whether to draw the kind's shape dark on it.</p>
       </div>
 
       <div class="section">
@@ -328,8 +328,8 @@
             files.</td></tr>
           <tr><td><code>SortEffects</code></td><td>Small effects (sparkles, bursts, confetti) from a pool of primitives, for
             every <code>SortMoment</code>.</td></tr>
-          <tr><td><code>SortMeshes</code></td><td>The meshes, made in code: the ball, the liquid bands, the tube and each kind's
-            shape.</td></tr>
+          <tr><td><code>SortMeshes</code></td><td>The meshes, made in code: the ball, the potion bands, the tube and each kind's
+            shape. <code>Detail</code> (1 to 4) makes them smoother for close-up pictures.</td></tr>
           <tr><td><code>DemoLook</code>, <code>DemoHdrp</code></td><td>The demo's colours and materials for the active render
             pipeline, and the HDRP volume that gives it the same look.</td></tr>
         </table>

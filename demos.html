@@ -49,6 +49,9 @@
 
       <div class="section">
         <h2 id="scene">The demo scene</h2>
+        <p>The demo is a little potion shop: tubes on a wooden table with starry wallpaper behind. In ball sort the pieces
+          are shiny balls and in water sort they are bubbling potions. Every kind has its own colour and its own shape on the
+          front. A hidden piece is a dark ball or a dark potion with a question mark.</p>
         <p>Open <span class="k">Assets/SimpleColorSort/Scenes/SimpleColorSortDemo.unity</span> and press Play. The scene
           holds a camera, a sun, and one object called <strong>Simple Color Sort Demo</strong> with the
           <span class="k">SortDemo</span> component and the four level packs assigned. Everything else, from the tubes to
@@ -101,7 +104,8 @@
         <div class="step"><div class="step-number">3</div><div class="step-content">
           <h4>Endless or Level Pack</h4><p><strong>Endless</strong> lets you pick ball sort or water sort and a difficulty
           from 1 to 5 stars, then deals a new puzzle to that order on a background thread. <strong>Level Pack</strong>
-          shows the mode's levels as numbered buttons: grey still to do, the mode's colour sorted, and gold sorted on par.
+          shows the mode's levels as numbered buttons: pale still to do, the mode's colour
+          sorted, and with a star sorted on par.
           <strong>Play</strong> starts the first level you haven't sorted. The demo remembers your choices for each mode
           while it runs.</p></div></div>
         <div class="step"><div class="step-number">4</div><div class="step-content">
@@ -181,8 +185,8 @@
           <li><strong>Moving:</strong> tap a tube to lift its top piece over the rim (in water sort, the whole tube rises),
             then tap the tube it goes to. In ball sort the piece flies over, and in water sort the tube swings over, tilts
             and pours. Taps made while pieces are still moving wait their turn, up to two of them.</li>
-          <li><strong>A refused move</strong> shakes its head, and the card says why: "Stack 1 is full.", "Only a red dot
-            can go on stack 4." or "Stack 3 is locked: sort every orange hexagon to open it."</li>
+          <li><strong>A refused move</strong> shakes its head, and the card says why: "That tube is full.", "Only a red dot
+            can go in that tube." or "That tube is locked: sort every orange hexagon to open it."</li>
           <li><strong>Moves</strong> count each move once, however many pieces it carries.</li>
           <li><strong>Undo</strong> plays the last move backwards, closing a lock again or turning a piece face down again
             if the move had changed it. <strong>Restart</strong> pops the whole start back in.</li>
@@ -194,7 +198,7 @@
             here: undo or restart.", and when no move is left at all, "No moves left: undo or restart."</li>
           <li><strong>The view:</strong> the camera frames the board in the space the HUD leaves free, in landscape or
             portrait. More than 8 tubes go into two rows, the first raised behind the second.</li>
-          <li><strong>The rating</strong> on the win panel is 3 pips on par, 2 a little over (up to 2 moves, or a quarter of
+          <li><strong>The rating</strong> on the win panel is 3 stars on par, 2 a little over (up to 2 moves, or a quarter of
             the par on bigger puzzles) and 1 beyond that.</li>
         </ul>
       </div>
@@ -202,7 +206,7 @@
       <div class="section">
         <h2 id="sound">Sounds and effects</h2>
         <p><span class="k">SortBeeper</span> makes every sound in code when the demo starts: a lift, a landing (three
-          variants, so a run of balls doesn't sound robotic), a pour, a refused move, a hidden piece turning over, a lock
+          variants, so a run of pieces doesn't sound robotic), a pour, a refused move, a hidden piece turning over, a lock
           opening and closing again, a colour sorted, a hint, no way on, undo and restart, the win, and a button blip.
           <strong>M</strong> mutes it. There is no music.</p>
         <p><span class="k">SortEffects</span> adds small effects made of a pool of tiny shapes: sparkles over a tube when a

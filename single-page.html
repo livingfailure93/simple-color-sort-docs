@@ -39,7 +39,7 @@
       (the whole run of one colour a move), on 2 to 15 colours, and it can add tubes of different heights, locked tubes
       and hidden pieces. Every puzzle is rated 1 to 5 stars and can be saved as a ScriptableObject, exported as a PNG or
       SVG picture, or played in the included 3D demo.</p>
-    <div class="pill">Version 1.0, by Living Failure</div>
+    <div class="pill">Version 1.1, by Living Failure</div>
       </div>
 
 
@@ -51,7 +51,8 @@
           deals a puzzle for you. Then it searches every position the puzzle can reach, so you know for certain that it
           can be sorted, how many moves the best solution takes, and how easy it is to walk into a dead end.</p>
         <p>The core doesn't care what the pieces look like. Stacks, pieces and kinds are plain numbers, so the same
-          puzzle can be balls in tubes, liquid in glasses, goods on shelves or anything else. Every kind also has one of
+          puzzle can be balls in tubes, liquid in glasses, goods on shelves or anything else. The demo and the pictures use
+          balls for ball sort and potions for water sort. Every kind also has one of
           15 shapes as well as its colour, in the editor pictures and in the demo, so colour-blind players can tell them
           apart.</p>
         <p>Everything is deterministic. The same settings and the same seed always give the same puzzle, and every
@@ -204,8 +205,9 @@
             difficulty and the Traps level out of 5. A warning shows when a player can get stuck, with the share of
             positions that are dead ends.</li>
           <li><strong>Board:</strong> a picture of the puzzle with a slider above it that steps through the best
-            solution. Pieces move, locks open and hidden pieces show as you drag it. Hover a stack to read it, and zoom
-            in on big boards.</li>
+            solution. Pieces move, locks open and hidden pieces show as you drag it. The whole board fits in view;
+            zoom in on a big one, and hover a stack to read it. Ball sort is drawn with balls and water sort
+            with potions, like the demo.</li>
           <li><strong>Export:</strong> save the puzzle as a PNG or SVG, as the colour view, a printable sheet or an answer
             key.</li>
           <li><strong>Best solution:</strong> every move written out, with a <strong>Copy solution</strong>
@@ -773,14 +775,14 @@ List&lt;SortData&gt; puzzles = await SortGenerator.GenerateBatchAsync(s, 10, pro
           <tr><td><code>string Describe(SortData m, SortPlay play, int stack)</code></td><td>A tooltip line about one stack:
             what's on it, how full it is, and its lock.</td></tr>
           <tr><td><code>GlyphPiece[] GlyphPieces(int kind)</code></td><td>A kind's shape as polygons, discs, rings and
-            strokes at unit size, so your own drawing can use the same 15 shapes.</td></tr>
+            strokes at unit size, so your own drawing can use the same 15 shapes. Every polygon is convex.</td></tr>
         </table>
         <p><span class="k">ExportOptions</span> has <code>Style</code>, <code>Size</code> (the longer side in pixels,
           1600 by default), <code>Step</code> (-1 for the start, or a step of the solution), <code>PerRow</code> (0 for one
           row up to 8 stacks, then two), <code>ShowHidden</code>, <code>Numbers</code> and <code>Legend</code>.
           <span class="k">SortLook</span> has the 15 kinds' <code>Colours</code>, <code>ColourNames</code> and
-          <code>ShapeNames</code>, <code>Name(kind)</code> ("green diamond") and <code>IsLight(kind)</code>, which says
-          whether to draw the kind's shape dark on it.</p>
+          <code>ShapeNames</code>, <code>Name(kind)</code> ("green diamond") and <code>IsLight(kind)</code>, which
+          says whether to draw the kind's shape dark on it.</p>
       </div>
 
       <div class="section">
@@ -837,8 +839,8 @@ List&lt;SortData&gt; puzzles = await SortGenerator.GenerateBatchAsync(s, 10, pro
             files.</td></tr>
           <tr><td><code>SortEffects</code></td><td>Small effects (sparkles, bursts, confetti) from a pool of primitives, for
             every <code>SortMoment</code>.</td></tr>
-          <tr><td><code>SortMeshes</code></td><td>The meshes, made in code: the ball, the liquid bands, the tube and each kind's
-            shape.</td></tr>
+          <tr><td><code>SortMeshes</code></td><td>The meshes, made in code: the ball, the potion bands, the tube and each kind's
+            shape. <code>Detail</code> (1 to 4) makes them smoother for close-up pictures.</td></tr>
           <tr><td><code>DemoLook</code>, <code>DemoHdrp</code></td><td>The demo's colours and materials for the active render
             pipeline, and the HDRP volume that gives it the same look.</td></tr>
         </table>
@@ -865,6 +867,9 @@ List&lt;SortData&gt; puzzles = await SortGenerator.GenerateBatchAsync(s, 10, pro
 
       <div class="section">
         <h2 id="demos-scene">The demo scene</h2>
+        <p>The demo is a little potion shop: tubes on a wooden table with starry wallpaper behind. In ball sort the pieces
+          are shiny balls and in water sort they are bubbling potions. Every kind has its own colour and its own shape on the
+          front. A hidden piece is a dark ball or a dark potion with a question mark.</p>
         <p>Open <span class="k">Assets/SimpleColorSort/Scenes/SimpleColorSortDemo.unity</span> and press Play. The scene
           holds a camera, a sun, and one object called <strong>Simple Color Sort Demo</strong> with the
           <span class="k">SortDemo</span> component and the four level packs assigned. Everything else, from the tubes to
@@ -917,7 +922,8 @@ List&lt;SortData&gt; puzzles = await SortGenerator.GenerateBatchAsync(s, 10, pro
         <div class="step"><div class="step-number">3</div><div class="step-content">
           <h4>Endless or Level Pack</h4><p><strong>Endless</strong> lets you pick ball sort or water sort and a difficulty
           from 1 to 5 stars, then deals a new puzzle to that order on a background thread. <strong>Level Pack</strong>
-          shows the mode's levels as numbered buttons: grey still to do, the mode's colour sorted, and gold sorted on par.
+          shows the mode's levels as numbered buttons: pale still to do, the mode's colour
+          sorted, and with a star sorted on par.
           <strong>Play</strong> starts the first level you haven't sorted. The demo remembers your choices for each mode
           while it runs.</p></div></div>
         <div class="step"><div class="step-number">4</div><div class="step-content">
@@ -997,8 +1003,8 @@ List&lt;SortData&gt; puzzles = await SortGenerator.GenerateBatchAsync(s, 10, pro
           <li><strong>Moving:</strong> tap a tube to lift its top piece over the rim (in water sort, the whole tube rises),
             then tap the tube it goes to. In ball sort the piece flies over, and in water sort the tube swings over, tilts
             and pours. Taps made while pieces are still moving wait their turn, up to two of them.</li>
-          <li><strong>A refused move</strong> shakes its head, and the card says why: "Stack 1 is full.", "Only a red dot
-            can go on stack 4." or "Stack 3 is locked: sort every orange hexagon to open it."</li>
+          <li><strong>A refused move</strong> shakes its head, and the card says why: "That tube is full.", "Only a red dot
+            can go in that tube." or "That tube is locked: sort every orange hexagon to open it."</li>
           <li><strong>Moves</strong> count each move once, however many pieces it carries.</li>
           <li><strong>Undo</strong> plays the last move backwards, closing a lock again or turning a piece face down again
             if the move had changed it. <strong>Restart</strong> pops the whole start back in.</li>
@@ -1010,7 +1016,7 @@ List&lt;SortData&gt; puzzles = await SortGenerator.GenerateBatchAsync(s, 10, pro
             here: undo or restart.", and when no move is left at all, "No moves left: undo or restart."</li>
           <li><strong>The view:</strong> the camera frames the board in the space the HUD leaves free, in landscape or
             portrait. More than 8 tubes go into two rows, the first raised behind the second.</li>
-          <li><strong>The rating</strong> on the win panel is 3 pips on par, 2 a little over (up to 2 moves, or a quarter of
+          <li><strong>The rating</strong> on the win panel is 3 stars on par, 2 a little over (up to 2 moves, or a quarter of
             the par on bigger puzzles) and 1 beyond that.</li>
         </ul>
       </div>
@@ -1018,7 +1024,7 @@ List&lt;SortData&gt; puzzles = await SortGenerator.GenerateBatchAsync(s, 10, pro
       <div class="section">
         <h2 id="demos-sound">Sounds and effects</h2>
         <p><span class="k">SortBeeper</span> makes every sound in code when the demo starts: a lift, a landing (three
-          variants, so a run of balls doesn't sound robotic), a pour, a refused move, a hidden piece turning over, a lock
+          variants, so a run of pieces doesn't sound robotic), a pour, a refused move, a hidden piece turning over, a lock
           opening and closing again, a colour sorted, a hint, no way on, undo and restart, the win, and a button blip.
           <strong>M</strong> mutes it. There is no music.</p>
         <p><span class="k">SortEffects</span> adds small effects made of a pool of tiny shapes: sparkles over a tube when a
@@ -1281,7 +1287,7 @@ game.Won += () =&gt; Debug.Log($"Sorted in {game.Moves}, par {game.Par}");</code
           locked tubes and hidden pieces. Then it solves each puzzle exactly, stamps it with its proven par, a 1 to 5 star
           difficulty and a 1 to 5 Traps rating, and stores it as a ScriptableObject or exports it as a picture. A complete
           3D demo, built entirely in code, is included.</p>
-        <p class="muted">Version 1.0, made and tested with Unity 6000.6.</p>
+        <p class="muted">Version 1.1, made and tested with Unity 6000.6.</p>
       </div>
 
       <div class="section">

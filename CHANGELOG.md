@@ -4,6 +4,43 @@ All notable changes to this package.
 
 ---
 
+## [1.1.0]
+
+### Changed
+
+- **A new look for the demo: a potion shop.** Ball sort's pieces are shiny balls with bigger shapes, and water sort's are
+  bubbling potions, in tubes on a wooden table with starry wallpaper behind. A ball is 440 triangles, down from about
+  950. The menus are lilac panels with brass, and real stars show the difficulty and the rating. Puzzles,
+  seeds and saved level progress are unchanged.
+- **The generator's pictures match.** The window, the inspectors, the PNG and SVG exports and the demo's mode cards draw the
+  same balls and potions on a wooden shelf. Printable is still plain black on white.
+- **The marked move is not shown by colour alone.** An arrow under the tubes points up where the pieces left and down where
+  they went.
+- **The answer key lists its moves in columns.**
+- **For your code:** nothing is renamed or removed. `SortMeshes.Detail` makes the demo's meshes smoother for close-up pictures.
+
+### Fixed
+
+- **A message stays with its board.** One such as "That tube is full." could still show on the next puzzle.
+- **The whole board is in view.** In the Generate window the picture could be taller than the space for it. It now fits the
+  height too, and Zoom still enlarges it.
+- **You can always reach the next puzzle.** In a narrow Inspector a long title pushed the ▶ button of a pack out of view.
+- **"Can get stuck: 0% of the positions" now reads "less than 1%".** A few dead ends were rounded down to none.
+- **Stars and letters have no seams.** Thin lines showed through them in exported pictures.
+- **The demo no longer turns white in HDRP.** If its scene had been open in the editor before you pressed Play, HDRP had
+  already made the light far too bright, and the demo made it brighter still. The demo now sets the light's brightness
+  itself. Built-in and URP were never affected.
+- **A long re-roll no longer locks the editor.** Hard settings could take half a minute or more; the puzzle and pack
+  inspectors now show a progress bar with Cancel, and Cancel keeps the old puzzle. In code, `SortAudit.Reroll` also takes a
+  CancellationToken.
+- **Verify All says how far it got when you cancel it, not that every verdict was confirmed.**
+- **The Generate window fits its space.** The settings column was wider than the window had planned for, which could push
+  the right edge of the puzzle, with its Copy seed button, out of view.
+- **Verify and Re-roll in the puzzle inspector leave the layout alone.** Their dialog or progress bar could make Unity log
+  a layout error.
+
+---
+
 ## [1.0.0]
 
 First release.
